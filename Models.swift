@@ -149,6 +149,7 @@ struct AppSettings: Codable, Equatable {
     var yuhaiinRefreshInterval: Double = 5
     var cycleDisplayInterval: Double = 8
 
+    var antigravityEnabled: Bool = false
     var antigravityCLIPath: String = ""
     var yuhaiinURL: String = "http://127.0.0.1:50051"
 
@@ -171,6 +172,7 @@ struct AppSettings: Codable, Equatable {
         case lightsailRefreshInterval
         case yuhaiinRefreshInterval
         case cycleDisplayInterval
+        case antigravityEnabled
         case antigravityCLIPath
         case yuhaiinURL
         case awsRegion
@@ -198,6 +200,7 @@ struct AppSettings: Codable, Equatable {
         yuhaiinRefreshInterval = try container.decodeIfPresent(Double.self, forKey: .yuhaiinRefreshInterval) ?? legacyInterval ?? 5
         cycleDisplayInterval = try container.decodeIfPresent(Double.self, forKey: .cycleDisplayInterval) ?? 8
 
+        antigravityEnabled = try container.decodeIfPresent(Bool.self, forKey: .antigravityEnabled) ?? false
         antigravityCLIPath = try container.decodeIfPresent(String.self, forKey: .antigravityCLIPath) ?? ""
         yuhaiinURL = try container.decodeIfPresent(String.self, forKey: .yuhaiinURL) ?? "http://127.0.0.1:50051"
         awsRegion = try container.decodeIfPresent(String.self, forKey: .awsRegion) ?? ""
@@ -212,7 +215,13 @@ struct AppSettings: Codable, Equatable {
     }
 
     var selectedMetric: StatusMetricID {
-        get { StatusMetricID(rawValue: statusMetricID) ?? .codex }
+        get {
+            let metric = StatusMetricID(rawValue: statusMetricID) ?? .codex
+            if metric == .antigravity && !antigravityEnabled {
+                return .codex
+            }
+            return metric
+        }
         set { statusMetricID = newValue.rawValue }
     }
 }
