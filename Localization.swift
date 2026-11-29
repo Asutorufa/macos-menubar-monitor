@@ -50,6 +50,12 @@ enum CopyKey: String {
     case resetIn
     case status
     case antigravitySettings
+    case antigravityEnableToggle
+    case antigravityRiskTitle
+    case antigravityRiskMessage
+    case antigravityRiskAlertMessage
+    case antigravityRiskConfirm
+    case antigravityToSLink
     case antigravityCLIPath
     case antigravityHint
     case yuhaiinURL
@@ -154,6 +160,12 @@ enum L10n {
         .resetIn: [.traditionalChinese: "距離重置", .english: "Reset in", .japanese: "リセットまで", .korean: "재설정까지"],
         .status: [.traditionalChinese: "狀態", .english: "Status", .japanese: "ステータス", .korean: "상태"],
         .antigravitySettings: [.traditionalChinese: "Antigravity", .english: "Antigravity", .japanese: "Antigravity", .korean: "Antigravity"],
+        .antigravityEnableToggle: [.traditionalChinese: "啟用 Antigravity 卡片（風險自負）", .english: "Enable Antigravity card (use at your own risk)", .japanese: "Antigravity カードを有効にする（自己責任）", .korean: "Antigravity 카드 활성화 (사용자 책임)"],
+        .antigravityRiskTitle: [.traditionalChinese: "高風險提示", .english: "High-risk warning", .japanese: "高リスク警告", .korean: "고위험 경고"],
+        .antigravityRiskMessage: [.traditionalChinese: "在第三方應用程式中呼叫 agy -p 違反 Google Antigravity 個人方案服務條款（ToS），可能導致帳號受限或停權。預設已停用，僅在了解並自負風險時手動開啟。", .english: "Wrapping agy -p in a third-party app is not permitted under Google Antigravity consumer Terms of Service and may lead to account restriction or suspension. Disabled by default; enable only at your own risk.", .japanese: "サードパーティ製アプリから agy -p を呼び出す行為は Google Antigravity 個人向けプランの利用規約（ToS）で認められておらず、アカウント制限や停止のリスクがあります。既定では無効です。自己責任で有効にしてください。", .korean: "서드파티 앱에서 agy -p를 호출하는 것은 Google Antigravity 개인 요금제의 서비스 약관(ToS)에 위배되며 계정 제한 또는 정지 위험이 있습니다. 기본값은 비활성화이며, 위험을 감수하고 직접 활성화하세요."],
+        .antigravityRiskAlertMessage: [.traditionalChinese: "透過第三方應用程式執行 agy -p \"/usage\" 違反 Google Antigravity 個人方案服務條款（ToS），即使為唯讀指令亦可能引發帳號受限或停權。確定要啟用並自行承擔所有風險嗎？", .english: "Running agy -p \"/usage\" from a third-party app violates Google Antigravity consumer Terms of Service—even for read-only commands—and may result in account restriction or suspension. Enable at your own risk?", .japanese: "サードパーティ製アプリから agy -p \"/usage\" を実行する行為は、読み取り専用コマンドであっても Google Antigravity 個人向けプランの利用規約（ToS）に違反し、アカウント制限や停止につながる可能性があります。自己責任で有効にしますか？", .korean: "서드파티 앱에서 agy -p \"/usage\"를 실행하는 것은 읽기 전용 명령이라도 Google Antigravity 개인 요금제 서비스 약관(ToS)을 위반하며 계정 제한 또는 정지로 이어질 수 있습니다. 위험을 감수하고 활성화하시겠습니까?"],
+        .antigravityRiskConfirm: [.traditionalChinese: "我了解風險，仍要啟用", .english: "Enable at my own risk", .japanese: "リスクを理解して有効にする", .korean: "위험을 감수하고 활성화"],
+        .antigravityToSLink: [.traditionalChinese: "查看 Google 官方 ToS 說明", .english: "Read Google's ToS clarification", .japanese: "Google の ToS 説明を見る", .korean: "Google 공식 ToS 안내 보기"],
         .antigravityCLIPath: [.traditionalChinese: "agy CLI 路徑（選填）", .english: "agy CLI path (optional)", .japanese: "agy CLI パス（任意）", .korean: "agy CLI 경로 (선택 사항)"],
         .antigravityHint: [.traditionalChinese: "留白時會自動搜尋 PATH 與常見安裝路徑，並執行 agy -p \"/usage\" --output-format json；也支援 AGY_PATH 環境變數。", .english: "When blank, searches PATH and standard install locations to run agy -p \"/usage\" --output-format json. Also supports AGY_PATH.", .japanese: "空欄の場合は PATH や一般的なインストール先から agy を自動検出し、agy -p \"/usage\" --output-format json を実行します。AGY_PATH にも対応します。", .korean: "비워 두면 PATH 및 기본 설치 경로에서 agy를 자동으로 찾아 agy -p \"/usage\" --output-format json을 실행합니다. AGY_PATH 환경 변수도 지원합니다."],
         .yuhaiinURL: [.traditionalChinese: "Yuhaiin 位址", .english: "Yuhaiin URL", .japanese: "Yuhaiin URL", .korean: "Yuhaiin URL"],

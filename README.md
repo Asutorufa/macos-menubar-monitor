@@ -3,7 +3,7 @@
 Status Bar is a lightweight macOS menu bar monitor for four kinds of data:
 
 - Codex quota and rate-limit windows
-- Antigravity model group 5-hour and weekly quota
+- Antigravity model group 5-hour and weekly quota (disabled by default due to Google ToS; manual opt-in at your own risk)
 - AWS Lightsail transfer usage
 - Yuhaiin live upload/download traffic
 
@@ -80,10 +80,21 @@ percentage, reset time, credits, and account information. The app reads the
 usage endpoint directly from `chatgpt.com`; it does not ask you to paste the
 token into Settings.
 
-### Antigravity
+### Antigravity (disabled by default — high risk)
 
-Antigravity is ready automatically when the `agy` CLI is available on `PATH` or
-in standard macOS install locations (such as `/opt/homebrew/bin/agy`,
+> **Warning (Google ToS):** Per Google's
+> [ToS clarification on the Google AI Developers Forum](https://discuss.ai.google.dev/t/tos-clarification-read-only-agy-p-usage-credits-from-acp-clients-or-native-quota-surface/203283/3),
+> wrapping `agy -p` inside a third-party application—even for read-only commands
+> like `/usage`—is not supported under consumer plans and may put your account
+> at risk of restriction or suspension.
+
+Because of this policy, the Antigravity card is **disabled by default** and
+Status Bar will not invoke `agy` unless you explicitly opt in under
+**Settings → Antigravity** and acknowledge the high-risk warning (use at your
+own risk).
+
+Once manually enabled, Antigravity locates the `agy` CLI on `PATH` or in
+standard macOS install locations (such as `/opt/homebrew/bin/agy`,
 `/usr/local/bin/agy`, `~/.local/bin/agy`, `~/.antigravity/antigravity/bin/agy`,
 or `/Applications/Antigravity.app/Contents/Resources/app/bin/agy`).
 
