@@ -1017,6 +1017,9 @@ struct SettingsView: View {
     @ObservedObject var store: AppStore
     let onClose: () -> Void
     @State private var draft: AppSettings
+    @State private var confirmingAntigravityEnable = false
+
+    private static let antigravityToSURL = URL(string: "https://discuss.ai.google.dev/t/tos-clarification-read-only-agy-p-usage-credits-from-acp-clients-or-native-quota-surface/203283/3")!
 
     init(store: AppStore, onClose: @escaping () -> Void) {
         self.store = store
@@ -1072,7 +1075,9 @@ struct SettingsView: View {
                 ForEach(AppLanguage.allCases) { Text($0.nativeName).tag($0) }
             }
             Picker(L10n.text(.chooseStatusMetric, language), selection: $draft.statusMetricID) {
-                ForEach(store.statusMetricIDs, id: \.self) { id in Text(L10n.providerName(id, language)).tag(id) }
+                ForEach(store.statusMetricIDs(antigravityEnabled: draft.antigravityEnabled), id: \.self) { id in
+                    Text(L10n.providerName(id, language)).tag(id)
+                }
             }
         }
     }
@@ -1080,7 +1085,9 @@ struct SettingsView: View {
     private var refreshRatesSection: some View {
         SettingsSection(title: L10n.text(.refreshRates, language), icon: "timer") {
             intervalRow(L10n.text(.codexRefreshRate, language), value: $draft.codexRefreshInterval, placeholder: "300")
-            intervalRow(L10n.text(.antigravityRefreshRate, language), value: $draft.antigravityRefreshInterval, placeholder: "300")
+            if draft.antigravityEnabled {
+                intervalRow(L10n.text(.antigravityRefreshRate, language), value: $draft.antigravityRefreshInterval, placeholder: "300")
+            }
             intervalRow(L10n.text(.lightsailRefreshRate, language), value: $draft.lightsailRefreshInterval, placeholder: "600")
             intervalRow(L10n.text(.yuhaiinRefreshRate, language), value: $draft.yuhaiinRefreshInterval, placeholder: "5")
             intervalRow(L10n.text(.cycleDisplayRate, language), value: $draft.cycleDisplayInterval, placeholder: "8")
@@ -1101,10 +1108,92 @@ struct SettingsView: View {
 
     private var antigravitySection: some View {
         SettingsSection(title: L10n.text(.antigravitySettings, language), icon: "atom") {
-            TextField(L10n.text(.antigravityCLIPath, language), text: $draft.antigravityCLIPath)
-                .textFieldStyle(.roundedBorder)
-            Text(L10n.text(.antigravityHint, language)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            antigravityRiskBanner
+            Toggle(L10n.text(.antigravityEnableToggle, language), isOn: Binding(
+                get: { draft.antigravityEnabled || confirmingAntigravityEnable },
+                set: { newValue in
+                    withAnimation(Motion.hover) {
+                        if newValue {
+                            confirmingAntigravityEnable = true
+                        } else {
+                            confirmingAntigravityEnable = false
+                            draft.antigravityEnabled = false
+                            if draft.statusMetricID == StatusMetricID.antigravity.rawValue {
+                                draft.statusMetricID = StatusMetricID.codex.rawValue
+                            }
+                        }
+                    }
+                }
+            ))
+            .toggleStyle(.switch)
+
+            if confirmingAntigravityEnable && !draft.antigravityEnabled {
+                antigravityRiskConfirmation
+            }
+
+            if draft.antigravityEnabled {
+                TextField(L10n.text(.antigravityCLIPath, language), text: $draft.antigravityCLIPath)
+                    .textFieldStyle(.roundedBorder)
+                Text(L10n.text(.antigravityHint, language)).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
         }
+    }
+
+    private var antigravityRiskBanner: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+        return VStack(alignment: .leading, spacing: 6) {
+            Label(L10n.text(.antigravityRiskTitle, language), systemImage: "exclamationmark.triangle.fill")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.orange)
+            Text(L10n.text(.antigravityRiskMessage, language))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Link(destination: Self.antigravityToSURL) {
+                HStack(spacing: 4) {
+                    Text(L10n.text(.antigravityToSLink, language))
+                    Image(systemName: "arrow.up.right.square")
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(.orange)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(shape.fill(Color.orange.opacity(0.10)))
+        .overlay(shape.stroke(Color.orange.opacity(0.32), lineWidth: 1))
+    }
+
+    private var antigravityRiskConfirmation: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.text(.antigravityRiskAlertMessage, language))
+                .font(.caption2)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Button(L10n.text(.cancel, language)) {
+                    withAnimation(Motion.hover) {
+                        confirmingAntigravityEnable = false
+                    }
+                }
+                .buttonStyle(.bordered)
+                Spacer()
+                Button(L10n.text(.antigravityRiskConfirm, language)) {
+                    withAnimation(Motion.hover) {
+                        draft.antigravityEnabled = true
+                        confirmingAntigravityEnable = false
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.red)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(shape.fill(Color.red.opacity(0.10)))
+        .overlay(shape.stroke(Color.red.opacity(0.35), lineWidth: 1))
     }
 
     private var yuhaiinSection: some View {
