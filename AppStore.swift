@@ -33,31 +33,13 @@ final class AppStore: ObservableObject {
 
     static let historyCapacity = 60
 
-    var providerIDs: [String] {
-        registry.ids.filter { isProviderEnabled($0) }
-    }
-    var statusMetricIDs: [String] {
-        statusMetricIDs(antigravityEnabled: settings.antigravityEnabled)
-    }
+    var providerIDs: [String] { registry.ids }
+    var statusMetricIDs: [String] { registry.ids + [StatusMetricID.cycle.rawValue] }
     var activeProviderIDs: [String] {
         if isPanelVisible || selectedMetric == .cycle {
-            return providerIDs
+            return registry.ids
         }
-        return providerIDs.contains(selectedMetric.rawValue) ? [selectedMetric.rawValue] : []
-    }
-
-    func isProviderEnabled(_ providerID: String) -> Bool {
-        if providerID == StatusMetricID.antigravity.rawValue {
-            return settings.antigravityEnabled
-        }
-        return true
-    }
-
-    func statusMetricIDs(antigravityEnabled: Bool) -> [String] {
-        let enabledIDs = registry.ids.filter { id in
-            id != StatusMetricID.antigravity.rawValue || antigravityEnabled
-        }
-        return enabledIDs + [StatusMetricID.cycle.rawValue]
+        return registry.ids.contains(selectedMetric.rawValue) ? [selectedMetric.rawValue] : []
     }
 
     private let settingsStore: SettingsStore
@@ -67,10 +49,7 @@ final class AppStore: ObservableObject {
 
     init(settingsStore: SettingsStore = SettingsStore(), registry: MetricProviderRegistry? = nil) {
         self.settingsStore = settingsStore
-        var loadedSettings = settingsStore.load()
-        if !loadedSettings.antigravityEnabled && loadedSettings.statusMetricID == StatusMetricID.antigravity.rawValue {
-            loadedSettings.statusMetricID = StatusMetricID.codex.rawValue
-        }
+        let loadedSettings = settingsStore.load()
         self.settings = loadedSettings
         self.registry = registry ?? MetricProviderRegistry(providers: [
             CodexProvider(),
@@ -115,15 +94,8 @@ final class AppStore: ObservableObject {
         normalized.antigravityCLIPath = normalized.antigravityCLIPath.trimmingCharacters(in: .whitespacesAndNewlines)
         normalized.yuhaiinURL = normalized.yuhaiinURL.trimmingCharacters(in: .whitespacesAndNewlines)
         normalized.awsRegion = normalized.awsRegion.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !normalized.antigravityEnabled && normalized.statusMetricID == StatusMetricID.antigravity.rawValue {
-            normalized.statusMetricID = StatusMetricID.codex.rawValue
-        }
         settings = normalized
-        if !normalized.antigravityEnabled {
-            snapshots.removeValue(forKey: StatusMetricID.antigravity.rawValue)
-        }
         if normalized.selectedMetric != .cycle { cycleMetricID = nil }
-        reconcileCycle()
         settingsStore.save(normalized)
         registry.update(settings: normalized)
         refreshVisibleProviders()
@@ -205,7 +177,7 @@ final class AppStore: ObservableObject {
     }
 
     private var availableMetricIDs: [String] {
-        providerIDs.filter { snapshots[$0]?.state == .ready }
+        registry.ids.filter { snapshots[$0]?.state == .ready }
     }
 
     private func reconcileCycle() {

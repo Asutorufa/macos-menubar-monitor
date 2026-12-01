@@ -136,9 +136,6 @@ final class AntigravityProvider: MetricProvider {
 
     func load(language: AppLanguage) async throws -> MetricSnapshot {
         let currentSettings = currentSettingsValue()
-        guard currentSettings.antigravityEnabled else {
-            throw ProviderError.notConfigured
-        }
         let executablePath = try resolveExecutablePath(settings: currentSettings)
         let output = try await runUsageCommand(executablePath: executablePath, timeout: 25)
 
